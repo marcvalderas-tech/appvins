@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sommelier AI: El Maridatge Perfecte</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        /* PALETA DE COLORS: #4A0E0E (Vi negre), #F9F7F2 (Crema), #D4AF37 (Daurat) */
+        :root {
+            --wine-dark: #4a0e0e;
+            --cream: #f9f7f2;
+            --gold: #d4af37;
+            --text-dark: #2c2c2c;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Lato', sans-serif;
+            background-color: var(--cream);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-top: 5px solid var(--wine-dark);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--wine-dark);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            font-style: italic;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        /* ESTIL DEL CERCADOR */
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 2rem;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: var(--wine-dark);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #631212;
+        }
+
+        /* TARGETA DE RESULTAT */
+        #result-card {
+            display: none; /* S'activa amb JS */
+            text-align: left;
+            padding: 20px;
+            border: 1px solid var(--gold);
+            border-radius: 10px;
+            background-color: #fffdf9;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .wine-title {
+            color: var(--wine-dark);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .celler-do {
+            color: var(--gold);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .tasting-note {
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .buy-btn {
+            display: inline-block;
+            background-color: var(--gold);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .buy-btn:hover {
+            background-color: #b8962d;
+        }
+
+        footer {
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Sommelier AI</h1>
+    <p class="subtitle">El Maridatge Perfecte</p>
+
+    <div class="search-box">
+        <input type="text" id="foodInput" placeholder="Què dinarem avui? (ex: Paella, Filet...)">
+        <button onclick="buscarMaridatge()">Cerca</button>
+    </div>
+
+    <div id="result-card">
+        <span class="celler-do" id="wineMeta"></span>
+        <h2 class="wine-title" id="wineName"></h2>
+        <p class="tasting-note" id="wineNote"></p>
+        <a href="#" id="buyLink" target="_blank" class="buy-btn">Comprar a Vila Viniteca</a>
+    </div>
+
+    <footer>Potenciat per intel·ligència vinícola i Vila Viniteca</footer>
+</div>
+
+<script>
+    /**
+     * BASE DE DADES INTERNA (Objecte JSON)
+     * Conté els maridatges clau per a la lògica de l'app.
+     */
+    const maridatges = [
+        { plat: "paella", vi: "Gramona Imperial", celler: "Gramona", do: "Corpinnat", nota: "Un escumós amb estructura que neteja el paladar del greix de l'arròs i realça el marisc." },
+        { plat: "entrecot", vi: "Muga Crianza", celler: "Bodegas Muga", do: "Rioja", nota: "Tanins elegants i notes de fusta que mariden perfectament amb la potència de la carn vermella." },
+        { plat: "pernil", vi: "Tio Pepe Dos Palmas", celler: "González Byass", do: "Jerez", nota: "La salinitat i la punxada del 'fino' és el millor acompanyant per a un bon ibèric." },
+        { plat: "peix", vi: "Terras Gauda", celler: "Terras Gauda", do: "Rías Baixas", nota: "Aromes de fruita blanca i una acidesa vibrant ideal per a peixos blancs i fruits del mar." },
+        { plat: "sushi", vi: "Torelló Brut Nature", celler: "Torelló", do: "Corpinnat", nota: "Bombolla fina i vertical que respecta la subtilesa del peix cru i l'arròs." },
+        { plat: "formatge", vi: "Lustau San Emilio", celler: "Lustau", do: "Jerez", nota: "Un Pedro Ximénez dolç per contrastar amb formatges blaus o curats potents." },
+        { plat: "pasta", vi: "Abadia de Poblet", celler: "Abadia de Poblet", do: "Conca de Barberà", nota: "Un vi negre lleuger de varietat Trepat que acompanya salses de tomàquet i herbes." },
+        { plat: "pollastre", vi: "Can Sumoi Xarel·lo", celler: "Can Sumoi", do: "Penedès", nota: "Vi blanc amb cos i rusticitat que aguanta bé les carns blanques rostides." },
+        { plat: "amanida", vi: "Raimat Rosada", celler: "Raimat", do: "Costers del Segre", nota: "Notes de maduixa i frescor per a plats vegetals i vinagretes suaus." },
+        { plat: "xocolata", vi: "Olivares Dulce Monastrell", celler: "Olivares", do: "Jumilla", nota: "Fruita negra madura i densitat per maridar amb postres de cacau pur." }
+    ];
+
+    /**
+     * FUNCIÓ PRINCIPAL DE MARIDATGE
+     * Utilitza cerca per paraula clau per trobar la millor opció.
+     */
+    function buscarMaridatge() {
+        const input = document.getElementById('foodInput').value.toLowerCase();
+        const card = document.getElementById('result-card');
+        
+        if (!input) return;
+
+        // Busquem si alguna paraula clau del plat coincideix amb la nostra base de dades
+        const maridatgeTrobat = maridatges.find(m => input.includes(m.plat)) || 
+                                maridatges[3]; // Per defecte: vi blanc (peix) si no troba res.
+
+        // Assignem les dades a la UI
+        document.getElementById('wineName').innerText = maridatgeTrobat.vi;
+        document.getElementById('wineMeta').innerText = `${maridatgeTrobat.celler} | ${maridatgeTrobat.do}`;
+        document.getElementById('wineNote').innerText = maridatgeTrobat.note || maridatgeTrobat.nota;
+        
+        // GENERACIÓ DE L'ENLLAÇ DINÀMIC (SOLUCIÓ PARAMÈTRICA)
+        const baseUrl = "https://www.vilaviniteca.es/es/catalogsearch/result/?q=";
+        const searchUrl = baseUrl + encodeURIComponent(maridatgeTrobat.vi);
+        document.getElementById('buyLink').href = searchUrl;
+
+        // Mostrar la targeta amb estil
+        card.style.display = 'block';
+    }
+
+    // Permetre buscar prement 'Enter'
+    document.getElementById('foodInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            buscarMaridatge();
+        }
+    });
+</script>
+
+</body>
+</html>
